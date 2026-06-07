@@ -20,7 +20,6 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
   ) {
     return {
       email: profile.emails?.[0]?.value,
-      full_name: profile.displayName,
       googleId: profile.id,
     };
   }

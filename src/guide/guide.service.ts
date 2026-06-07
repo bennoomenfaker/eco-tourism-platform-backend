@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Guide } from './entities/guide.entity';
+import { Offer } from '../offer/entities/offer.entity';
 import {
   CompleteGuideProfileDto,
   UpdateGuideSpecialtiesDto,
@@ -14,6 +15,8 @@ export class GuideService {
   constructor(
     @InjectRepository(Guide)
     private readonly repo: Repository<Guide>,
+    @InjectRepository(Offer)
+    private readonly offerRepo: Repository<Offer>,
     private readonly mongoService: GuideMongoService,
   ) {}
 
@@ -40,12 +43,14 @@ export class GuideService {
       country: sqlProfile?.country,
       language: sqlProfile?.language,
       photo: sqlProfile?.photo,
+      cover_photo: sqlProfile?.cover_photo,
       zone: sqlProfile?.zone,
       specialties: sqlProfile?.specialties,
       languages_spoken: sqlProfile?.languages_spoken,
       years_experience: sqlProfile?.years_experience,
       status: sqlProfile?.status,
       sustainability_score: sqlProfile?.sustainability_score,
+      score_questionnaire: sqlProfile?.score_questionnaire ?? null,
       score_reservations: sqlProfile?.score_reservations ?? 0,
       score_feedbacks: sqlProfile?.score_feedbacks ?? 0,
       profile_completion: sqlProfile?.profile_completion,
@@ -74,6 +79,7 @@ export class GuideService {
     profile.country = dto.country ?? null;
     profile.language = dto.language ?? null;
     profile.photo = dto.photo ?? null;
+    profile.cover_photo = dto.cover_photo ?? null;
     profile.zone = dto.zone ?? null;
     profile.profile_completion = this.calculateCompletion(profile);
 
@@ -136,6 +142,41 @@ export class GuideService {
       throw new NotFoundException("Profil introuvable. Complétez d'abord votre profil de base.");
     }
     return profile;
+  }
+
+  async getPublicProfile(guideId: string) {
+    const profile = await this.repo.findOne({ where: { user_id: guideId } });
+    if (!profile) throw new NotFoundException('Profil introuvable.');
+    const offers = await this.offerRepo.find({
+      where: { author_id: guideId, author_type: 'guide', status: 'approved' },
+      order: { created_at: 'DESC' },
+    });
+    return {
+      user_id: profile.user_id,
+      full_name: profile.full_name,
+      guide_type: profile.guide_type,
+      bio: profile.bio,
+      photo: profile.photo,
+      cover_photo: profile.cover_photo,
+      country: profile.country,
+      zone: profile.zone,
+      specialties: profile.specialties,
+      languages_spoken: profile.languages_spoken,
+      years_experience: profile.years_experience,
+      sustainability_score: profile.sustainability_score,
+      offers,
+    };
+  }
+
+  async searchGuides(query: string) {
+    const q = query.trim();
+    if (!q) return [];
+    return this.repo
+      .createQueryBuilder('g')
+      .where('LOWER(g.full_name) LIKE :q', { q: `%${q.toLowerCase()}%` })
+      .select(['g.user_id', 'g.full_name', 'g.photo', 'g.zone', 'g.guide_type', 'g.sustainability_score'])
+      .limit(20)
+      .getMany();
   }
 
   private calculateCompletion(p: Partial<Guide>): number {

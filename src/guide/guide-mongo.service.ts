@@ -51,6 +51,14 @@ export class GuideMongoService {
     );
   }
 
+  async hasBadge(userId: string, label: string): Promise<boolean> {
+    const doc = await this.engagementModel.findOne({
+      user_id: userId,
+      'badges.label': label,
+    });
+    return !!doc;
+  }
+
   async addBadge(userId: string, label: string) {
     const existing = await this.engagementModel.findOne({
       user_id: userId,

@@ -3,8 +3,9 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ProjectOwner } from './entities/project-owner.entity';
 import { Project } from './entities/project.entity';
+import { Offer } from '../offer/entities/offer.entity';
 import { CompleteOwnerProfileDto } from './dto/project-owner.dto';
-import { CreateProjectDto, UpdateProjectDto } from './dto/project.dto';
+import { CreateProjectDto, UpdateProjectDto, ProjectSustainabilityDto } from './dto/project.dto';
 import { ProjectOwnerMongoService } from './project-owner-mongo.service';
 
 @Injectable()
@@ -12,10 +13,10 @@ export class ProjectOwnerService {
   constructor(
     @InjectRepository(ProjectOwner)
     private readonly ownerRepo: Repository<ProjectOwner>,
-
     @InjectRepository(Project)
     private readonly projectRepo: Repository<Project>,
-
+    @InjectRepository(Offer)
+    private readonly offerRepo: Repository<Offer>,
     private readonly mongoService: ProjectOwnerMongoService,
   ) {}
 
@@ -44,11 +45,16 @@ export class ProjectOwnerService {
       country: sqlProfile?.country,
       language: sqlProfile?.language,
       photo: sqlProfile?.photo,
+      cover_photo: sqlProfile?.cover_photo,
       organization: sqlProfile?.organization,
       position: sqlProfile?.position,
       phone: sqlProfile?.phone,
       profile_completion: sqlProfile?.profile_completion,
       is_onboarded: sqlProfile?.is_onboarded,
+      sustainability_score: sqlProfile?.sustainability_score ?? null,
+      score_questionnaire: sqlProfile?.score_questionnaire ?? null,
+      score_reservations: sqlProfile?.score_reservations ?? 0,
+      score_feedbacks: sqlProfile?.score_feedbacks ?? 0,
       // MongoDB
       badges: mongoEngagement?.badges ?? [],
       total_reservations: mongoEngagement?.total_reservations ?? 0,
@@ -72,6 +78,7 @@ export class ProjectOwnerService {
     profile.country = dto.country ?? null;
     profile.language = dto.language ?? null;
     profile.photo = dto.photo ?? null;
+    profile.cover_photo = dto.cover_photo ?? null;
     profile.organization = dto.organization ?? null;
     profile.position = dto.position ?? null;
     profile.phone = dto.phone ?? null;
@@ -99,30 +106,32 @@ export class ProjectOwnerService {
   async createProject(userId: string, dto: CreateProjectDto) {
     await this.findOwnerOrFail(userId);
 
+    const hasAmbassador = await this.mongoService.hasBadge(userId, 'Propriétaire Ambassadeur AFRATIM');
+
     const project = this.projectRepo.create({
       owner_id: userId,
       name: dto.name,
-      project_type: dto.project_type ?? null,
+      project_type: dto.project_type?.length ? dto.project_type : null,
       description: dto.description ?? null,
       region: dto.region ?? null,
       address: dto.address ?? null,
-      photo: dto.photo ?? null,
+      photo: dto.photos?.[0] ?? dto.photo ?? null,
+      photos: dto.photos?.length ? dto.photos : null,
+      lat: dto.lat ?? null,
+      lng: dto.lng ?? null,
+      opening_hours: dto.opening_hours ?? null,
+      facebook: dto.facebook ?? null,
+      instagram: dto.instagram ?? null,
       services: dto.services ?? null,
       eco_labels: dto.eco_labels ?? null,
       website: dto.website ?? null,
       phone: dto.phone ?? null,
+      status: hasAmbassador ? 'active' : 'pending',
     });
 
     const saved = await this.projectRepo.save(project);
 
     await this.mongoService.incrementProjectsCount(userId);
-
-    if (dto.services?.length) {
-      await this.mongoService.upsertProjectServices(saved.id, userId, {
-        offered_services: dto.services,
-        eco_practices: dto.eco_labels ?? [],
-      });
-    }
 
     return saved;
   }
@@ -138,7 +147,13 @@ export class ProjectOwnerService {
     if (dto.description !== undefined) project.description = dto.description;
     if (dto.region !== undefined) project.region = dto.region;
     if (dto.address !== undefined) project.address = dto.address;
-    if (dto.photo !== undefined) project.photo = dto.photo;
+    if (dto.photos !== undefined) { project.photos = dto.photos.length ? dto.photos : null; project.photo = dto.photos[0] ?? null; }
+    else if (dto.photo !== undefined) project.photo = dto.photo;
+    if (dto.lat !== undefined) project.lat = dto.lat;
+    if (dto.lng !== undefined) project.lng = dto.lng;
+    if (dto.opening_hours !== undefined) project.opening_hours = dto.opening_hours;
+    if (dto.facebook !== undefined) project.facebook = dto.facebook;
+    if (dto.instagram !== undefined) project.instagram = dto.instagram;
     if (dto.services !== undefined) project.services = dto.services;
     if (dto.eco_labels !== undefined) project.eco_labels = dto.eco_labels;
     if (dto.website !== undefined) project.website = dto.website;
@@ -146,12 +161,6 @@ export class ProjectOwnerService {
 
     const saved = await this.projectRepo.save(project);
 
-    if (dto.services?.length || dto.eco_labels?.length) {
-      await this.mongoService.upsertProjectServices(projectId, userId, {
-        offered_services: dto.services ?? project.services ?? [],
-        eco_practices: dto.eco_labels ?? project.eco_labels ?? [],
-      });
-    }
 
     return saved;
   }
@@ -165,6 +174,21 @@ export class ProjectOwnerService {
     await this.projectRepo.remove(project);
 
     return { message: 'Projet supprimé avec succès.' };
+  }
+
+  async updateProjectSustainability(userId: string, projectId: string, dto: ProjectSustainabilityDto): Promise<Project> {
+    const project = await this.projectRepo.findOne({ where: { id: projectId } });
+    if (!project) throw new NotFoundException('Projet introuvable.');
+    if (project.owner_id !== userId) throw new ForbiddenException('Accès refusé.');
+    project.sustainability_score = dto.score;
+    return this.projectRepo.save(project);
+  }
+
+  async findActiveProjects(): Promise<Project[]> {
+    return this.projectRepo.find({
+      where: { status: 'active' },
+      order: { created_at: 'DESC' },
+    });
   }
 
   async updateQuestionnaireScore(userId: string, scoreQuestionnaire: number) {
@@ -186,6 +210,39 @@ export class ProjectOwnerService {
       throw new NotFoundException("Profil introuvable. Complétez d'abord votre profil.");
     }
     return profile;
+  }
+
+  async getPublicProfile(ownerId: string) {
+    const owner = await this.ownerRepo.findOne({ where: { user_id: ownerId } });
+    if (!owner) throw new NotFoundException('Profil introuvable.');
+    const [projects, offers] = await Promise.all([
+      this.projectRepo.find({ where: { owner_id: ownerId, status: 'active' }, order: { created_at: 'DESC' } }),
+      this.offerRepo.find({ where: { author_id: ownerId, author_type: 'project_owner', status: 'approved' }, order: { created_at: 'DESC' } }),
+    ]);
+    return {
+      user_id: owner.user_id,
+      full_name: owner.full_name,
+      bio: owner.bio,
+      photo: owner.photo,
+      cover_photo: owner.cover_photo,
+      organization: owner.organization,
+      position: owner.position,
+      country: owner.country,
+      sustainability_score: owner.sustainability_score,
+      projects,
+      offers,
+    };
+  }
+
+  async searchOwners(query: string) {
+    const q = query.trim();
+    if (!q) return [];
+    return this.ownerRepo
+      .createQueryBuilder('o')
+      .where('LOWER(o.full_name) LIKE :q OR LOWER(o.organization) LIKE :q', { q: `%${q.toLowerCase()}%` })
+      .select(['o.user_id', 'o.full_name', 'o.photo', 'o.organization', 'o.sustainability_score'])
+      .limit(20)
+      .getMany();
   }
 
   private calculateCompletion(p: Partial<ProjectOwner>): number {

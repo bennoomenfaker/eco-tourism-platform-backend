@@ -3,6 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { MongooseModule } from '@nestjs/mongoose';
 
 import { Guide } from './entities/guide.entity';
+import { Offer } from '../offer/entities/offer.entity';
 import { GuideService } from './guide.service';
 import { GuideController } from './guide.controller';
 import { GuideMongoService } from './guide-mongo.service';
@@ -11,7 +12,7 @@ import { GuideEngagement, GuideEngagementSchema } from './schemas/guide-engageme
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Guide]),
+    TypeOrmModule.forFeature([Guide, Offer]),
     MongooseModule.forFeature([
       { name: GuideSkills.name, schema: GuideSkillsSchema },
       { name: GuideEngagement.name, schema: GuideEngagementSchema },

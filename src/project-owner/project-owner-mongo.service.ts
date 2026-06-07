@@ -2,16 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { ProjectEngagement, ProjectEngagementDocument } from './schemas/project-engagement.schema';
-import { ProjectServices, ProjectServicesDocument } from './schemas/project-services.schema';
 
 @Injectable()
 export class ProjectOwnerMongoService {
   constructor(
     @InjectModel(ProjectEngagement.name)
     private readonly engagementModel: Model<ProjectEngagementDocument>,
-
-    @InjectModel(ProjectServices.name)
-    private readonly servicesModel: Model<ProjectServicesDocument>,
   ) {}
 
   async getEngagement(userId: string) {
@@ -30,6 +26,14 @@ export class ProjectOwnerMongoService {
       feedback_received: 0,
       projects_count: 0,
     });
+  }
+
+  async hasBadge(userId: string, label: string): Promise<boolean> {
+    const doc = await this.engagementModel.findOne({
+      user_id: userId,
+      'badges.label': label,
+    });
+    return !!doc;
   }
 
   async addBadge(userId: string, label: string) {
@@ -54,15 +58,4 @@ export class ProjectOwnerMongoService {
     );
   }
 
-  async upsertProjectServices(projectId: string, ownerId: string, data: Partial<ProjectServices>) {
-    return await this.servicesModel.findOneAndUpdate(
-      { project_id: projectId },
-      { $set: { ...data, project_id: projectId, owner_id: ownerId } },
-      { upsert: true, new: true },
-    );
-  }
-
-  async getProjectServices(projectId: string) {
-    return await this.servicesModel.findOne({ project_id: projectId });
-  }
 }

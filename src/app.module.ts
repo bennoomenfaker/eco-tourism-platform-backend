@@ -1,8 +1,6 @@
 import { Module } from '@nestjs/common';
 import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
-
-
 import { DatabaseModule } from './database/database.module';
 import { ConfigModule } from './config/config.module';
 import { MailModule } from './mail/mail.module';
@@ -13,14 +11,19 @@ import { EcoTravelerModule } from './eco-traveler/eco-traveler.module';
 import { QuestionnaireModule } from './questionnaire/questionnaire.module';
 import { GuideModule } from './guide/guide.module';
 import { ProjectOwnerModule } from './project-owner/project-owner.module';
-
-
+import { OfferModule } from './offer/offer.module';
+import { PublicationModule } from './publication/publication.module';
+import { UploadModule } from './upload/upload.module';
+import { AdminModule } from './admin/admin.module';
+import { FollowModule } from './follow/follow.module';
+import { MessagesModule } from './messages/messages.module';
+import { ReportsModule } from './reports/reports.module';
 
 
 
 @Module({
   imports: [
-    
+
     ConfigModule,
     DatabaseModule,
     UsersModule,
@@ -32,6 +35,13 @@ import { ProjectOwnerModule } from './project-owner/project-owner.module';
     QuestionnaireModule,
     GuideModule,
     ProjectOwnerModule,
+    OfferModule,
+    PublicationModule,
+    UploadModule,
+    AdminModule,
+    FollowModule,
+    MessagesModule,
+    ReportsModule,
   ],
   providers: [GoogleStrategy],
 })

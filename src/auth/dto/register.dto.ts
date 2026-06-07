@@ -5,13 +5,6 @@ import { Role } from "../../common/enums/roles.enum";
 
 
 export class RegisterDto {
-  @ApiPropertyOptional({
-    example: 'Maram mrjti',
-    description: 'nom et prénom',
-  })
-  @IsOptional()
-  full_name?: string;
-
   @ApiProperty({
     example: 'test@example.com',
     description: 'Email de l’utilisateur',

@@ -82,6 +82,14 @@ export class EcoTravelerMongoService {
     );
   }
 
+  async hasBadge(userId: string, label: string): Promise<boolean> {
+    const doc = await this.engagementModel.findOne({
+      user_id: userId,
+      'badges.label': label,
+    });
+    return !!doc;
+  }
+
   async addBadge(userId: string, label: string) {
     // Vérifier si le badge existe déjà pour éviter les doublons
     const existing = await this.engagementModel.findOne({

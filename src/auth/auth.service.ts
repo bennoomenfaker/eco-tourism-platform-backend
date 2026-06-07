@@ -33,7 +33,6 @@ export class AuthService {
             email: dto.email,
             password: hashedPassword,
             role: dto.role,
-            full_name: dto.full_name ?? "",
         });
 
         const verificationToken = randomBytes(32).toString('hex');
@@ -106,6 +105,18 @@ export class AuthService {
 
         if (!passwordMatch) {
             throw new UnauthorizedException('Invalid credentials');
+        }
+
+        if (user.status === UserStatus.BANNED) {
+            // Auto-unban if temporary ban expired
+            if (user.ban_until && new Date() > new Date(user.ban_until)) {
+                await this.usersService.unban(user.id);
+            } else {
+                const banMsg = user.ban_until
+                    ? `Votre compte est suspendu jusqu'au ${new Date(user.ban_until).toLocaleDateString('fr-FR')}.`
+                    : 'Votre compte a été suspendu définitivement suite à une violation de nos conditions d\'utilisation.';
+                throw new UnauthorizedException(banMsg);
+            }
         }
 
         if (!user.email_verified_at || user.status !== UserStatus.ACTIVE) {
@@ -198,7 +209,6 @@ export class AuthService {
         if (!user) {
             user = await this.usersService.create({
                 email: googleUser.email,
-                full_name: googleUser.full_name,
                 password: '',
                 role: Role.ECO_TRAVELER,
             });
