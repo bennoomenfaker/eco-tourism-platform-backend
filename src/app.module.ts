@@ -18,6 +18,7 @@ import { AdminModule } from './admin/admin.module';
 import { FollowModule } from './follow/follow.module';
 import { MessagesModule } from './messages/messages.module';
 import { ReportsModule } from './reports/reports.module';
+import { InteractionsModule } from './interactions/interactions.module';
 
 
 
@@ -42,6 +43,7 @@ import { ReportsModule } from './reports/reports.module';
     FollowModule,
     MessagesModule,
     ReportsModule,
+    InteractionsModule,
   ],
   providers: [GoogleStrategy],
 })

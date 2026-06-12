@@ -113,7 +113,7 @@ export class AuthService {
                 await this.usersService.unban(user.id);
             } else {
                 const banMsg = user.ban_until
-                    ? `Votre compte est suspendu jusqu'au ${new Date(user.ban_until).toLocaleDateString('fr-FR')}.`
+                    ? `Votre compte est suspendu jusqu'au ${new Date(user.ban_until).toLocaleDateString('fr-FR')} à ${new Date(user.ban_until).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}.`
                     : 'Votre compte a été suspendu définitivement suite à une violation de nos conditions d\'utilisation.';
                 throw new UnauthorizedException(banMsg);
             }

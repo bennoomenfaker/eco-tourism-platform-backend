@@ -57,9 +57,11 @@ export class MessagesService {
 
     // Enforce allowed messaging combinations
     const allowed =
-      (callerNorm === 'eco_traveler' && (recipientNorm === 'guide' || recipientNorm === 'project_owner')) ||
-      (callerNorm === 'guide' && recipientNorm === 'project_owner') ||
-      (callerNorm === 'project_owner' && recipientNorm === 'guide');
+      callerId !== recipientId && (
+        (callerNorm === 'eco_traveler' && (recipientNorm === 'eco_traveler' || recipientNorm === 'guide' || recipientNorm === 'project_owner')) ||
+        (callerNorm === 'guide' && (recipientNorm === 'eco_traveler' || recipientNorm === 'project_owner')) ||
+        (callerNorm === 'project_owner' && (recipientNorm === 'eco_traveler' || recipientNorm === 'guide'))
+      );
 
     if (!allowed) {
       throw new ForbiddenException('Cette combinaison de messagerie n\'est pas autorisée.');
