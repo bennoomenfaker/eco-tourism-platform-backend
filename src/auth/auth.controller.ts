@@ -36,6 +36,7 @@ export class AuthController {
                 email: result.user.email,
                 role: result.user.role,
                 status: result.user.status,
+                full_name: result.user.full_name,
             }))}`;
 
         return res.redirect(redirectUrl);
@@ -92,6 +93,7 @@ export class AuthController {
                 email: result.user.email,
                 role: result.user.role,
                 status: result.user.status,
+                full_name: result.user.full_name,
             }))}`;
 
         return res.redirect(redirectUrl);

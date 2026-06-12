@@ -24,8 +24,8 @@ export class Project {
   @Column({ type: 'varchar' })
   name!: string;
 
-  @Column({ type: 'simple-array', nullable: true })
-  project_type!: string[] | null;
+  @Column({ type: 'varchar', nullable: true })
+  project_type!: string | null; // hebergement | restauration | artisanat | agence | centre_loisir
 
   @Column({ type: 'text', nullable: true })
   description!: string | null;
@@ -39,32 +39,8 @@ export class Project {
   @Column({ type: 'text', nullable: true })
   photo!: string | null;
 
-  @Column({ type: 'simple-array', nullable: true })
-  photos!: string[] | null;
-
-  @Column({ type: 'decimal', precision: 10, scale: 7, nullable: true })
-  lat!: number | null;
-
-  @Column({ type: 'decimal', precision: 10, scale: 7, nullable: true })
-  lng!: number | null;
-
-  @Column({ type: 'varchar', nullable: true })
-  opening_hours!: string | null;
-
-  @Column({ type: 'varchar', nullable: true })
-  facebook!: string | null;
-
-  @Column({ type: 'varchar', nullable: true })
-  instagram!: string | null;
-
   @Column({ type: 'varchar', default: 'pending' })
-  status!: string; // pending | active | rejected
-
-  @Column({ type: 'text', nullable: true })
-  rejection_reason!: string | null;
-
-  @Column({ type: 'int', nullable: true })
-  sustainability_score!: number | null;
+  status!: string; // pending | active | suspended
 
   @Column({ type: 'simple-array', nullable: true })
   services!: string[] | null;

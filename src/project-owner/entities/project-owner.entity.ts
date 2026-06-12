@@ -33,9 +33,6 @@ export class ProjectOwner {
   @Column({ type: 'text', nullable: true })
   photo!: string | null;
 
-  @Column({ type: 'text', nullable: true })
-  cover_photo!: string | null;
-
   @Column({ type: 'varchar', nullable: true })
   organization!: string | null;
 

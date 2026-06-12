@@ -32,11 +32,6 @@ export class CompleteGuideProfileDto {
   @IsString()
   photo?: string;
 
-  @ApiProperty({ example: 'https://example.com/cover.jpg' })
-  @IsOptional()
-  @IsString()
-  cover_photo?: string;
-
   @ApiProperty({ example: 'Sahara, Djerba' })
   @IsOptional()
   @IsString()

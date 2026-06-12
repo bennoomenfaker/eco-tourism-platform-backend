@@ -19,6 +19,7 @@ export class UsersService {
             email: dto.email,
             password: dto.password,
             role: dto.role,
+            full_name: dto.full_name,
             auth_method: AuthMethod.EMAIL,
             status: UserStatus.PENDING,
             email_verified_at: null,
@@ -182,11 +183,4 @@ export class UsersService {
         return updatedUser;
     }
 
-    async unban(userId: string) {
-        const user = await this.findById(userId);
-        if (!user) throw new NotFoundException('User not found');
-        user.status = UserStatus.ACTIVE;
-        user.ban_until = null;
-        return this.repo.save(user);
-    }
 }

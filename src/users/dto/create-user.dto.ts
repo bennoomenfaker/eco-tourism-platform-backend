@@ -5,6 +5,8 @@ import { Role } from '../../common/enums/roles.enum';
 
 export class CreateUserDto {
 
+  @IsNotEmpty()
+  full_name !: string;
   @IsEmail()
   email !: string;
 

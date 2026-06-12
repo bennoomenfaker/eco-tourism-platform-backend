@@ -45,11 +45,6 @@ export class CompleteProfileDto {
   @IsOptional()
   @IsString()
   photo?: string;
-
-  @ApiProperty({ example: 'https://example.com/cover.jpg' })
-  @IsOptional()
-  @IsString()
-  cover_photo?: string;
 }
 
 export class UpdateTravelerTypesDto {

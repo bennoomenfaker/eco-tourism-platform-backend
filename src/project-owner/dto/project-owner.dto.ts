@@ -27,11 +27,6 @@ export class CompleteOwnerProfileDto {
   @IsString()
   photo?: string;
 
-  @ApiProperty({ example: 'https://example.com/cover.jpg' })
-  @IsOptional()
-  @IsString()
-  cover_photo?: string;
-
   @ApiProperty({ example: 'AFRATIM Voyages' })
   @IsOptional()
   @IsString()

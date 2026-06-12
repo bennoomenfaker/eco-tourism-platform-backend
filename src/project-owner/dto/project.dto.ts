@@ -1,6 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsArray, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, Max, Min } from 'class-validator';
-import { Type } from 'class-transformer';
+import { IsArray, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 export class CreateProjectDto {
   @ApiProperty({ example: 'Éco-Lodge Sahara' })
@@ -8,105 +7,104 @@ export class CreateProjectDto {
   @IsNotEmpty()
   name!: string;
 
-  @IsOptional() @IsArray() @IsString({ each: true })
-  project_type?: string[];
+  @ApiProperty({ example: 'hebergement', enum: ['hebergement', 'restauration', 'artisanat', 'agence', 'centre_loisir'] })
+  @IsOptional()
+  @IsString()
+  project_type?: string;
 
-  @IsOptional() @IsString()
+  @ApiProperty({ example: 'Un lodge éco-responsable au cœur du désert tunisien.' })
+  @IsOptional()
+  @IsString()
   description?: string;
 
-  @IsOptional() @IsString()
+  @ApiProperty({ example: 'Tataouine' })
+  @IsOptional()
+  @IsString()
   region?: string;
 
-  @IsOptional() @IsString()
+  @ApiProperty({ example: '12 route des dunes, Ksar Ghilane' })
+  @IsOptional()
+  @IsString()
   address?: string;
 
-  @IsOptional() @IsNumber() @Type(() => Number)
-  lat?: number;
-
-  @IsOptional() @IsNumber() @Type(() => Number)
-  lng?: number;
-
-  @IsOptional() @IsString()
+  @ApiProperty({ example: 'https://example.com/photo.jpg' })
+  @IsOptional()
+  @IsString()
   photo?: string;
 
-  @IsOptional() @IsArray() @IsString({ each: true })
-  photos?: string[];
-
-  @IsOptional() @IsString()
-  opening_hours?: string;
-
-  @IsOptional() @IsString()
-  facebook?: string;
-
-  @IsOptional() @IsString()
-  instagram?: string;
-
-  @IsOptional() @IsArray() @IsString({ each: true })
+  @ApiProperty({ example: ['hébergement', 'excursions', 'restauration'] })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
   services?: string[];
 
-  @IsOptional() @IsArray() @IsString({ each: true })
+  @ApiProperty({ example: ['panneaux solaires', 'eau recyclée', 'zéro plastique'] })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
   eco_labels?: string[];
 
-  @IsOptional() @IsString()
+  @ApiProperty({ example: 'https://ecolodge-sahara.tn' })
+  @IsOptional()
+  @IsString()
   website?: string;
 
-  @IsOptional() @IsString()
+  @ApiProperty({ example: '+21698765432' })
+  @IsOptional()
+  @IsString()
   phone?: string;
 }
 
-export class ProjectSustainabilityDto {
-  @IsInt()
-  @Min(0)
-  @Max(100)
-  score!: number;
-}
-
 export class UpdateProjectDto {
-  @IsOptional() @IsString()
+  @ApiProperty({ example: 'Éco-Lodge Sahara' })
+  @IsOptional()
+  @IsString()
   name?: string;
 
-  @IsOptional() @IsArray() @IsString({ each: true })
-  project_type?: string[];
+  @ApiProperty({ example: 'hebergement' })
+  @IsOptional()
+  @IsString()
+  project_type?: string;
 
-  @IsOptional() @IsString()
+  @ApiProperty()
+  @IsOptional()
+  @IsString()
   description?: string;
 
-  @IsOptional() @IsString()
+  @ApiProperty()
+  @IsOptional()
+  @IsString()
   region?: string;
 
-  @IsOptional() @IsString()
+  @ApiProperty()
+  @IsOptional()
+  @IsString()
   address?: string;
 
-  @IsOptional() @IsNumber() @Type(() => Number)
-  lat?: number;
-
-  @IsOptional() @IsNumber() @Type(() => Number)
-  lng?: number;
-
-  @IsOptional() @IsString()
+  @ApiProperty()
+  @IsOptional()
+  @IsString()
   photo?: string;
 
-  @IsOptional() @IsArray() @IsString({ each: true })
-  photos?: string[];
-
-  @IsOptional() @IsString()
-  opening_hours?: string;
-
-  @IsOptional() @IsString()
-  facebook?: string;
-
-  @IsOptional() @IsString()
-  instagram?: string;
-
-  @IsOptional() @IsArray() @IsString({ each: true })
+  @ApiProperty()
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
   services?: string[];
 
-  @IsOptional() @IsArray() @IsString({ each: true })
+  @ApiProperty()
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
   eco_labels?: string[];
 
-  @IsOptional() @IsString()
+  @ApiProperty()
+  @IsOptional()
+  @IsString()
   website?: string;
 
-  @IsOptional() @IsString()
+  @ApiProperty()
+  @IsOptional()
+  @IsString()
   phone?: string;
 }
