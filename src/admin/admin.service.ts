@@ -123,14 +123,9 @@ export class AdminService {
     const user = await this.userRepo.findOne({ where: { id: userId } });
     if (!user) throw new NotFoundException('Utilisateur introuvable.');
     user.status = 'banned' as any;
-    if (banDays && banDays > 0) {
-      const d = new Date();
-      d.setDate(d.getDate() + banDays);
-      d.setHours(23, 59, 59, 999);
-      user.ban_until = d;
-    } else {
-      user.ban_until = null;
-    }
+    user.ban_until = (banDays && banDays > 0)
+      ? new Date(Date.now() + banDays * 24 * 60 * 60 * 1000)
+      : null;
     user.refresh_token = null;
     user.refresh_token_expires_at = null;
     await this.userRepo.save(user);

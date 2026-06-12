@@ -96,14 +96,9 @@ export class ReportsService {
       if (reportedUser) {
         reportedUser.status = 'banned' as any;
         // null = permanent, date = temporary
-        if (banDays && banDays > 0) {
-          const d = new Date();
-          d.setDate(d.getDate() + banDays);
-          d.setHours(23, 59, 59, 999);
-          reportedUser.ban_until = d;
-        } else {
-          reportedUser.ban_until = null;
-        }
+        reportedUser.ban_until = (banDays && banDays > 0)
+          ? new Date(Date.now() + banDays * 24 * 60 * 60 * 1000)
+          : null;
         // Revoke tokens so existing sessions stop working immediately
         reportedUser.refresh_token = null;
         reportedUser.refresh_token_expires_at = null;
