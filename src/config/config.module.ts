@@ -7,8 +7,7 @@ import { ConfigModule as NestConfigModule } from '@nestjs/config';
   imports: [
     NestConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: '.env',
-      
+      envFilePath: `.env.${process.env.NODE_ENV || 'dev'}`,
     }),
   ],
   exports: [NestConfigModule],
