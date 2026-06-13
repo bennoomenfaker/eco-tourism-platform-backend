@@ -44,7 +44,11 @@ export class AuthService {
             expiresAt,
         );
 
-        await this.mailService.sendVerificationEmail(user.email, verificationToken);
+        try {
+            await this.mailService.sendVerificationEmail(user.email, verificationToken);
+        } catch (error) {
+            console.warn('Failed to send verification email:', error.message);
+        }
 
         return {
             message: 'User created. Verification email sent.',
@@ -101,11 +105,22 @@ export class AuthService {
             throw new UnauthorizedException('Invalid credentials');
         }
 
+        // Anti brute force : si le compte est verrouillé (5 échecs → 15 min de lockout)
+        if (user.locked_until && new Date() < new Date(user.locked_until)) {
+            const remaining = Math.ceil((new Date(user.locked_until).getTime() - Date.now()) / 1000 / 60);
+            throw new UnauthorizedException(`Compte temporairement verrouillé. Réessayez dans ${remaining} minute(s).`);
+        }
+
         const passwordMatch = await bcrypt.compare(dto.password, user.password);
 
         if (!passwordMatch) {
+            // Anti brute force : incrémente le compteur d'échecs → lockout si ≥ 5
+            await this.usersService.incrementFailedLoginAttempts(user.id);
             throw new UnauthorizedException('Invalid credentials');
         }
+
+        // Anti brute force : login réussi → réinitialisation du compteur d'échecs
+        await this.usersService.resetFailedLoginAttempts(user.id);
 
         if (user.status === UserStatus.BANNED) {
             // Auto-unban if temporary ban expired

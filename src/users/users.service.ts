@@ -189,4 +189,26 @@ export class UsersService {
         user.ban_until = null;
         return this.repo.save(user);
     }
+
+    // Incrémente le compteur de tentatives échouées.
+    // Si 5 échecs consécutifs → verrouillage 15 min (locked_until).
+    async incrementFailedLoginAttempts(userId: string) {
+        const user = await this.findById(userId);
+        if (!user) throw new NotFoundException('User not found');
+        user.failed_login_attempts = (user.failed_login_attempts || 0) + 1;
+        if (user.failed_login_attempts >= 5) {
+            user.locked_until = new Date(Date.now() + 15 * 60 * 1000);
+            user.failed_login_attempts = 0;
+        }
+        return this.repo.save(user);
+    }
+
+    // Réinitialise le compteur après un login réussi ou après expiration du lockout.
+    async resetFailedLoginAttempts(userId: string) {
+        const user = await this.findById(userId);
+        if (!user) throw new NotFoundException('User not found');
+        user.failed_login_attempts = 0;
+        user.locked_until = null;
+        return this.repo.save(user);
+    }
 }

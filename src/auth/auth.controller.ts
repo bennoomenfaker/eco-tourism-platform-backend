@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
+import { Throttle, SkipThrottle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
@@ -15,6 +16,8 @@ export class AuthController {
     constructor(private readonly authService: AuthService) { }
 
     @Public()
+    // Rate limiting : max 3 inscriptions par minute (anti brute force / spam)
+    @Throttle({ default: { limit: 3, ttl: 60000 } })
     @Post('register')
     async register(@Body() dto: RegisterDto) {
         const result = await this.authService.register(dto);
@@ -42,6 +45,8 @@ export class AuthController {
     }
 
     @Public()
+    // Rate limiting : max 5 tentatives de connexion par minute (anti brute force)
+    @Throttle({ default: { limit: 5, ttl: 60000 } })
     @Post('login')
     async login(@Body() dto: LoginDto) {
         const result = await this.authService.login(dto);
@@ -56,6 +61,8 @@ export class AuthController {
     }
 
     @Public()
+    // Rate limiting : max 3 demandes par minute (anti spam email)
+    @Throttle({ default: { limit: 3, ttl: 60000 } })
     @Post('forgot-password')
     async forgotPassword(@Body() dto: ForgotPasswordDto) {
         return this.authService.forgotPassword(dto.email);
