@@ -44,7 +44,11 @@ export class AuthService {
             expiresAt,
         );
 
-        await this.mailService.sendVerificationEmail(user.email, verificationToken);
+        try {
+            await this.mailService.sendVerificationEmail(user.email, verificationToken);
+        } catch (error) {
+            console.warn('Failed to send verification email:', error.message);
+        }
 
         return {
             message: 'User created. Verification email sent.',
@@ -98,14 +102,25 @@ export class AuthService {
         const user = await this.usersService.findByEmail(dto.email);
 
         if (!user) {
-            throw new UnauthorizedException('Invalid credentials');
+            throw new UnauthorizedException('Email ou mot de passe incorrect.');
+        }
+
+        // Anti brute force : si le compte est verrouillé (5 échecs → 15 min de lockout)
+        if (user.locked_until && new Date() < new Date(user.locked_until)) {
+            const remaining = Math.ceil((new Date(user.locked_until).getTime() - Date.now()) / 1000 / 60);
+            throw new UnauthorizedException(`Compte temporairement verrouillé. Réessayez dans ${remaining} minute(s).`);
         }
 
         const passwordMatch = await bcrypt.compare(dto.password, user.password);
 
         if (!passwordMatch) {
-            throw new UnauthorizedException('Invalid credentials');
+            // Anti brute force : incrémente le compteur d'échecs → lockout si ≥ 5
+            await this.usersService.incrementFailedLoginAttempts(user.id);
+            throw new UnauthorizedException('Email ou mot de passe incorrect.');
         }
+
+        // Anti brute force : login réussi → réinitialisation du compteur d'échecs
+        await this.usersService.resetFailedLoginAttempts(user.id);
 
         if (user.status === UserStatus.BANNED) {
             // Auto-unban if temporary ban expired
@@ -120,7 +135,7 @@ export class AuthService {
         }
 
         if (!user.email_verified_at || user.status !== UserStatus.ACTIVE) {
-            throw new UnauthorizedException('Email not verified');
+            throw new UnauthorizedException('Email non vérifié. Vérifiez votre boîte de réception.');
         }
 
         const accessToken = await this.generateAccessToken(user);
@@ -176,8 +191,9 @@ export class AuthService {
 
     async forgotPassword(email: string) {
         const user = await this.usersService.findByEmail(email);
-        // On ne révèle pas si l'email existe ou non
-        if (!user) return { message: 'Si cet email existe, un lien de réinitialisation a été envoyé.' };
+        if (!user) {
+            throw new NotFoundException('Aucun compte trouvé avec cet email.');
+        }
 
         const token = randomBytes(32).toString('hex');
         const expiresAt = new Date(Date.now() + 1000 * 60 * 60); // 1h
@@ -185,7 +201,7 @@ export class AuthService {
         await this.usersService.saveResetToken(user.id, token, expiresAt);
         await this.mailService.sendPasswordResetEmail(user.email, token);
 
-        return { message: 'Si cet email existe, un lien de réinitialisation a été envoyé.' };
+        return { message: 'Un lien de réinitialisation a été envoyé à votre email.' };
     }
 
     async resetPassword(token: string, newPassword: string) {

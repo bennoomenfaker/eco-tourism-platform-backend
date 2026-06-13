@@ -1,4 +1,7 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerModule, ThrottlerStorage } from '@nestjs/throttler';
+import { FrenchThrottlerGuard } from './common/guards/throttler.guard';
 import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
 import { DatabaseModule } from './database/database.module';
@@ -20,11 +23,12 @@ import { MessagesModule } from './messages/messages.module';
 import { ReportsModule } from './reports/reports.module';
 import { InteractionsModule } from './interactions/interactions.module';
 
-
-
 @Module({
   imports: [
-
+    ThrottlerModule.forRoot([{
+      ttl: 60000,
+      limit: 20,
+    }]),
     ConfigModule,
     DatabaseModule,
     UsersModule,
@@ -45,6 +49,9 @@ import { InteractionsModule } from './interactions/interactions.module';
     ReportsModule,
     InteractionsModule,
   ],
-  providers: [GoogleStrategy],
+  providers: [GoogleStrategy, {
+    provide: APP_GUARD,
+    useClass: FrenchThrottlerGuard,
+  }],
 })
 export class AppModule {}
