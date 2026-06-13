@@ -36,6 +36,9 @@ export class Guide {
   @Column({ type: 'text', nullable: true })
   photo!: string | null;
 
+  @Column({ type: 'text', nullable: true })
+  cover_photo!: string | null;
+
   @Column({ type: 'varchar', nullable: true })
   zone!: string | null; // geographic zone of activity
 

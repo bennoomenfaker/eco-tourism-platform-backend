@@ -3,6 +3,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { MongooseModule } from '@nestjs/mongoose';
 
 import { EcoTraveler } from './entities/eco-traveler.entity';
+import { Friendship } from './entities/friendship.entity';
+import { Publication } from '../publication/entities/publication.entity';
 import { EcoTravelerService } from './eco-traveler.service';
 import { EcoTravelerController } from './eco-traveler.controller';
 import { EcoTravelerMongoService } from './eco-traveler-mongo.service';
@@ -19,7 +21,7 @@ import {
 @Module({
   imports: [
     // PostgreSQL
-    TypeOrmModule.forFeature([EcoTraveler]),
+    TypeOrmModule.forFeature([EcoTraveler, Publication, Friendship]),
 
     // MongoDB
     MongooseModule.forFeature([

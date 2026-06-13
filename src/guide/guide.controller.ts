@@ -1,7 +1,8 @@
-import { Body, Controller, Get, Patch, Post, Req } from '@nestjs/common';
+import { Body, Controller, Get, Patch, Post, Req, Param, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Roles } from '../common/decorators/roles.decorator';
 import { Role } from '../common/enums/roles.enum';
+import { Public } from '../common/decorators/public.decorator';
 import { GuideService } from './guide.service';
 import {
   CompleteGuideProfileDto,
@@ -39,5 +40,17 @@ export class GuideController {
   @Post('onboarded')
   markOnboarded(@Req() req: any) {
     return this.service.markOnboarded(req.user.sub);
+  }
+
+  @Public() @Roles()
+  @Get('public/search')
+  searchGuides(@Query('q') q: string) {
+    return this.service.searchGuides(q ?? '');
+  }
+
+  @Public() @Roles()
+  @Get('public/:userId')
+  getPublicProfile(@Param('userId') userId: string) {
+    return this.service.getPublicProfile(userId);
   }
 }

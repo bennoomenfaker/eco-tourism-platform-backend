@@ -33,6 +33,9 @@ export class EcoTraveler {
   @Column({ type: 'varchar', nullable: true })
   photo!: string | null;
 
+  @Column({ type: 'text', nullable: true })
+  cover_photo!: string | null;
+
   @Column({ type: 'simple-array', nullable: true })
   traveler_types!: string[] | null;
 
