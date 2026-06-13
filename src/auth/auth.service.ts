@@ -191,8 +191,9 @@ export class AuthService {
 
     async forgotPassword(email: string) {
         const user = await this.usersService.findByEmail(email);
-        // On ne révèle pas si l'email existe ou non
-        if (!user) return { message: 'Si cet email existe, un lien de réinitialisation a été envoyé.' };
+        if (!user) {
+            throw new NotFoundException('Aucun compte trouvé avec cet email.');
+        }
 
         const token = randomBytes(32).toString('hex');
         const expiresAt = new Date(Date.now() + 1000 * 60 * 60); // 1h
@@ -200,7 +201,7 @@ export class AuthService {
         await this.usersService.saveResetToken(user.id, token, expiresAt);
         await this.mailService.sendPasswordResetEmail(user.email, token);
 
-        return { message: 'Si cet email existe, un lien de réinitialisation a été envoyé.' };
+        return { message: 'Un lien de réinitialisation a été envoyé à votre email.' };
     }
 
     async resetPassword(token: string, newPassword: string) {
