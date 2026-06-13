@@ -102,7 +102,7 @@ export class AuthService {
         const user = await this.usersService.findByEmail(dto.email);
 
         if (!user) {
-            throw new UnauthorizedException('Invalid credentials');
+            throw new UnauthorizedException('Email ou mot de passe incorrect.');
         }
 
         // Anti brute force : si le compte est verrouillé (5 échecs → 15 min de lockout)
@@ -116,7 +116,7 @@ export class AuthService {
         if (!passwordMatch) {
             // Anti brute force : incrémente le compteur d'échecs → lockout si ≥ 5
             await this.usersService.incrementFailedLoginAttempts(user.id);
-            throw new UnauthorizedException('Invalid credentials');
+            throw new UnauthorizedException('Email ou mot de passe incorrect.');
         }
 
         // Anti brute force : login réussi → réinitialisation du compteur d'échecs
@@ -135,7 +135,7 @@ export class AuthService {
         }
 
         if (!user.email_verified_at || user.status !== UserStatus.ACTIVE) {
-            throw new UnauthorizedException('Email not verified');
+            throw new UnauthorizedException('Email non vérifié. Vérifiez votre boîte de réception.');
         }
 
         const accessToken = await this.generateAccessToken(user);
