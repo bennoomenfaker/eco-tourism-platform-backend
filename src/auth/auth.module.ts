@@ -7,6 +7,7 @@ import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { UsersModule } from '../users/users.module';
 import { JwtStrategy } from './strategies/jwt.strategy';
+import { GoogleStrategy } from './strategies/google.strategy';
 import { MailService } from '../mail/mail.service';
 import { User } from '../users/entities/user.entity';
 
@@ -28,7 +29,7 @@ import { User } from '../users/entities/user.entity';
       }),
     }),
   ],
-  providers: [AuthService, JwtStrategy, MailService],
+  providers: [AuthService, JwtStrategy, GoogleStrategy, MailService],
   controllers: [AuthController],
 })
 export class AuthModule {}
