@@ -22,12 +22,14 @@ import { FollowModule } from './follow/follow.module';
 import { MessagesModule } from './messages/messages.module';
 import { ReportsModule } from './reports/reports.module';
 import { InteractionsModule } from './interactions/interactions.module';
+import { ReservationModule } from './reservation/reservation.module';
+import { PlaceContributionModule } from './place-contribution/place-contribution.module';
 
 @Module({
   imports: [
     ThrottlerModule.forRoot([{
       ttl: 60000,
-      limit: 20,
+      limit: 100,
     }]),
     ConfigModule,
     DatabaseModule,
@@ -48,6 +50,8 @@ import { InteractionsModule } from './interactions/interactions.module';
     MessagesModule,
     ReportsModule,
     InteractionsModule,
+    ReservationModule,
+    PlaceContributionModule,
   ],
   providers: [GoogleStrategy, {
     provide: APP_GUARD,
