@@ -71,6 +71,12 @@ export class OfferService {
     });
   }
 
+  async findById(id: string): Promise<Offer> {
+    const offer = await this.repo.findOne({ where: { id } });
+    if (!offer) throw new NotFoundException('Offre introuvable.');
+    return offer;
+  }
+
   // Offres rattachées à un projet spécifique — approuvées uniquement
   async findByProject(projectId: string): Promise<Offer[]> {
     return this.repo.find({

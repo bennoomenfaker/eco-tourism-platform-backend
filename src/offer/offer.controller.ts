@@ -74,6 +74,13 @@ export class OfferController {
     return this.service.findByProject(projectId);
   }
 
+  // Détail d'une offre par ID (public)
+  @Public()
+  @Get(':id')
+  findById(@Param('id') id: string) {
+    return this.service.findById(id);
+  }
+
   // Score de durabilité d'une offre
   @ApiBearerAuth('bearer')
   @Roles(Role.GUIDE, Role.PROJECT)
