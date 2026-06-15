@@ -59,8 +59,8 @@ export class MessagesService {
     const allowed =
       callerId !== recipientId && (
         (callerNorm === 'eco_traveler' && (recipientNorm === 'eco_traveler' || recipientNorm === 'guide' || recipientNorm === 'project_owner')) ||
-        (callerNorm === 'guide' && (recipientNorm === 'eco_traveler' || recipientNorm === 'project_owner')) ||
-        (callerNorm === 'project_owner' && (recipientNorm === 'eco_traveler' || recipientNorm === 'guide'))
+        (callerNorm === 'guide' && (recipientNorm === 'eco_traveler' || recipientNorm === 'guide' || recipientNorm === 'project_owner')) ||
+        (callerNorm === 'project_owner' && (recipientNorm === 'eco_traveler' || recipientNorm === 'guide' || recipientNorm === 'project_owner'))
       );
 
     if (!allowed) {
