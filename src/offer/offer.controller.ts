@@ -12,7 +12,18 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Roles } from '../common/decorators/roles.decorator';
 import { Role } from '../common/enums/roles.enum';
 import { OfferService } from './offer.service';
-import { CreateOfferDto, OfferSustainabilityDto, UpdateOfferDto } from './dto/offer.dto';
+import {
+  CreateOfferDto,
+  OfferSustainabilityDto,
+  UpdateOfferDto,
+  CreateOfferItemDto,
+  UpdateOfferItemDto,
+  CreateOfferItemPriceDto,
+  UpdateOfferItemPriceDto,
+  CreateAvailabilityRuleDto,
+  CreateOfferItemSessionDto,
+  UpdateOfferItemSessionDto,
+} from './dto/offer.dto';
 import { Public } from '../common/decorators/public.decorator';
 import { GuideMongoService } from '../guide/guide-mongo.service';
 import { ProjectOwnerMongoService } from '../project-owner/project-owner-mongo.service';
@@ -29,7 +40,9 @@ export class OfferController {
     private readonly projectOwnerMongoService: ProjectOwnerMongoService,
   ) {}
 
-  // Guide ou Project Owner crée une offre
+  // ─── Offer ─────────────────────────────────────────
+
+  /** Guide ou Project Owner crée une offre */
   @ApiBearerAuth('bearer')
   @Roles(Role.GUIDE, Role.PROJECT)
   @Post()
@@ -37,15 +50,13 @@ export class OfferController {
     const userId = req.user.sub;
     const isGuide = req.user.role === Role.GUIDE;
     const authorType = isGuide ? 'guide' : 'project_owner';
-
     const badgeLabel = isGuide ? GUIDE_AMBASSADOR_BADGE : PROJECT_AMBASSADOR_BADGE;
     const mongoService = isGuide ? this.guideMongoService : this.projectOwnerMongoService;
     const hasAmbassador = await mongoService.hasBadge(userId, badgeLabel);
-
     return this.service.create(userId, authorType, dto, hasAmbassador ? 'approved' : 'pending');
   }
 
-  // Mes propres offres (dashboard)
+  /** Mes propres offres (dashboard) */
   @ApiBearerAuth('bearer')
   @Roles(Role.GUIDE, Role.PROJECT)
   @Get('mine')
@@ -53,35 +64,43 @@ export class OfferController {
     return this.service.findByAuthor(req.user.sub);
   }
 
-  // Toutes les offres approuvées (page Destinations publique)
+  /** Mes propres items d'offres */
+  @ApiBearerAuth('bearer')
+  @Roles(Role.GUIDE, Role.PROJECT)
+  @Get('items/mine')
+  findMyItems(@Req() req: any) {
+    return this.service.findMyItems(req.user.sub);
+  }
+
+  /** Toutes les offres approuvées (page Destinations) */
   @Public()
   @Get()
   findAllPublic() {
     return this.service.findAllPublic();
   }
 
-  // Offres publiées d'un auteur (page profil publique)
+  /** Offres publiées d'un auteur (page profil) */
   @Public()
   @Get('author/:authorId')
   findByAuthor(@Param('authorId') authorId: string) {
     return this.service.findPublishedByAuthor(authorId);
   }
 
-  // Offres d'un projet spécifique (page profil projet)
+  /** Offres d'un projet spécifique */
   @Public()
   @Get('project/:projectId')
   findByProject(@Param('projectId') projectId: string) {
     return this.service.findByProject(projectId);
   }
 
-  // Détail d'une offre par ID (public)
+  /** Détail d'une offre (public) */
   @Public()
   @Get(':id')
   findById(@Param('id') id: string) {
     return this.service.findById(id);
   }
 
-  // Score de durabilité d'une offre
+  /** Score de durabilité */
   @ApiBearerAuth('bearer')
   @Roles(Role.GUIDE, Role.PROJECT)
   @Patch(':id/sustainability')
@@ -89,7 +108,7 @@ export class OfferController {
     return this.service.updateOfferSustainability(req.user.sub, id, dto);
   }
 
-  // Modifier une offre
+  /** Modifier une offre */
   @ApiBearerAuth('bearer')
   @Roles(Role.GUIDE, Role.PROJECT)
   @Patch(':id')
@@ -97,11 +116,183 @@ export class OfferController {
     return this.service.update(req.user.sub, id, dto);
   }
 
-  // Supprimer une offre
+  /** Supprimer une offre */
   @ApiBearerAuth('bearer')
   @Roles(Role.GUIDE, Role.PROJECT)
   @Delete(':id')
   remove(@Req() req: any, @Param('id') id: string) {
     return this.service.remove(req.user.sub, id);
+  }
+
+  // ─── OfferItems ────────────────────────────────────
+
+  /** Liste des items d'une offre (public) */
+  @Public()
+  @Get(':offerId/items')
+  findItems(@Param('offerId') offerId: string) {
+    return this.service.findItems(offerId);
+  }
+
+  /** Crée un item (variante) pour une offre */
+  @ApiBearerAuth('bearer')
+  @Roles(Role.GUIDE, Role.PROJECT)
+  @Post(':offerId/items')
+  createItem(@Param('offerId') offerId: string, @Body() dto: CreateOfferItemDto) {
+    return this.service.createItem(offerId, dto);
+  }
+
+  /** Détail d'un item */
+  @Public()
+  @Get('items/:itemId')
+  findItemById(@Param('itemId') itemId: string) {
+    return this.service.findItemById(itemId);
+  }
+
+  /** Modifier un item */
+  @ApiBearerAuth('bearer')
+  @Roles(Role.GUIDE, Role.PROJECT)
+  @Patch('items/:itemId')
+  updateItem(@Param('itemId') itemId: string, @Body() dto: UpdateOfferItemDto) {
+    return this.service.updateItem(itemId, dto);
+  }
+
+  /** Supprimer un item */
+  @ApiBearerAuth('bearer')
+  @Roles(Role.GUIDE, Role.PROJECT)
+  @Delete('items/:itemId')
+  removeItem(@Param('itemId') itemId: string) {
+    return this.service.removeItem(itemId);
+  }
+
+  // ─── OfferItem Prices ──────────────────────────────
+
+  /** Ajoute un prix à un item */
+  @ApiBearerAuth('bearer')
+  @Roles(Role.GUIDE, Role.PROJECT)
+  @Post('items/:itemId/prices')
+  addPrice(@Param('itemId') itemId: string, @Body() dto: CreateOfferItemPriceDto) {
+    return this.service.addPrice(itemId, dto);
+  }
+
+  /** Modifier un prix */
+  @ApiBearerAuth('bearer')
+  @Roles(Role.GUIDE, Role.PROJECT)
+  @Patch('items/prices/:priceId')
+  updatePrice(@Param('priceId') priceId: string, @Body() dto: UpdateOfferItemPriceDto) {
+    return this.service.updatePrice(priceId, dto);
+  }
+
+  /** Supprimer un prix */
+  @ApiBearerAuth('bearer')
+  @Roles(Role.GUIDE, Role.PROJECT)
+  @Delete('items/prices/:priceId')
+  removePrice(@Param('priceId') priceId: string) {
+    return this.service.removePrice(priceId);
+  }
+
+  // ─── Availability Rules ────────────────────────────
+
+  /** Ajoute une règle de disponibilité */
+  @ApiBearerAuth('bearer')
+  @Roles(Role.GUIDE, Role.PROJECT)
+  @Post('items/:itemId/availability')
+  addAvailabilityRule(@Param('itemId') itemId: string, @Body() dto: CreateAvailabilityRuleDto) {
+    return this.service.addAvailabilityRule(itemId, dto);
+  }
+
+  /** Liste les règles de disponibilité */
+  @Public()
+  @Get('items/:itemId/availability')
+  findAvailabilityRules(@Param('itemId') itemId: string) {
+    return this.service.findAvailabilityRules(itemId);
+  }
+
+  /** Supprime une règle de disponibilité */
+  @ApiBearerAuth('bearer')
+  @Roles(Role.GUIDE, Role.PROJECT)
+  @Delete('availability/:ruleId')
+  removeAvailabilityRule(@Param('ruleId') ruleId: string) {
+    return this.service.removeAvailabilityRule(ruleId);
+  }
+
+  /** Supprime toutes les règles de disponibilité d'un item */
+  @ApiBearerAuth('bearer')
+  @Roles(Role.GUIDE, Role.PROJECT)
+  @Delete('items/:itemId/availability/delete-all')
+  removeAllAvailabilityRules(@Param('itemId') itemId: string) {
+    return this.service.removeAllAvailabilityRules(itemId);
+  }
+
+  /** Génère les sessions automatiquement depuis les règles */
+  @ApiBearerAuth('bearer')
+  @Roles(Role.GUIDE, Role.PROJECT)
+  @Post('items/:itemId/availability/generate')
+  generateSessions(@Param('itemId') itemId: string) {
+    return this.service.generateSessions(itemId);
+  }
+
+  // ─── Capacity ──────────────────────────────────────
+
+  /** Définit la capacité d'un item */
+  @ApiBearerAuth('bearer')
+  @Roles(Role.GUIDE, Role.PROJECT)
+  @Post('items/:itemId/capacity')
+  setCapacity(@Param('itemId') itemId: string, @Body() dto: { capacity_type: string; total_quantity: number }) {
+    return this.service.setCapacity(itemId, dto);
+  }
+
+  /** Récupère la capacité d'un item */
+  @Public()
+  @Get('items/:itemId/capacity')
+  getCapacity(@Param('itemId') itemId: string) {
+    return this.service.getCapacity(itemId);
+  }
+
+  /** Supprime la capacité */
+  @ApiBearerAuth('bearer')
+  @Roles(Role.GUIDE, Role.PROJECT)
+  @Delete('capacity/:capacityId')
+  removeCapacity(@Param('capacityId') capacityId: string) {
+    return this.service.removeCapacity(capacityId);
+  }
+
+  // ─── Sessions ──────────────────────────────────────
+
+  /** Crée une session (créneau concret) */
+  @ApiBearerAuth('bearer')
+  @Roles(Role.GUIDE, Role.PROJECT)
+  @Post('items/:itemId/sessions')
+  createSession(@Param('itemId') itemId: string, @Body() dto: CreateOfferItemSessionDto) {
+    return this.service.createSession(itemId, dto);
+  }
+
+  /** Modifier une session */
+  @ApiBearerAuth('bearer')
+  @Roles(Role.GUIDE, Role.PROJECT)
+  @Patch('items/sessions/:sessionId')
+  updateSession(@Param('sessionId') sessionId: string, @Body() dto: UpdateOfferItemSessionDto) {
+    return this.service.updateSession(sessionId, dto);
+  }
+
+  /** Supprimer une session */
+  @ApiBearerAuth('bearer')
+  @Roles(Role.GUIDE, Role.PROJECT)
+  @Delete('items/sessions/:sessionId')
+  removeSession(@Param('sessionId') sessionId: string) {
+    return this.service.removeSession(sessionId);
+  }
+
+  /** Sessions disponibles pour un item */
+  @Public()
+  @Get('items/:itemId/sessions')
+  findSessions(@Param('itemId') itemId: string) {
+    return this.service.findSessions(itemId);
+  }
+
+  /** Lieux populaires pour la heatmap */
+  @Public()
+  @Get('popular-locations')
+  getPopularLocations() {
+    return this.service.getPopularLocations();
   }
 }

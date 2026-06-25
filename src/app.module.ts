@@ -23,6 +23,14 @@ import { MessagesModule } from './messages/messages.module';
 import { ReportsModule } from './reports/reports.module';
 import { InteractionsModule } from './interactions/interactions.module';
 import { PlaceContributionModule } from './place-contribution/place-contribution.module';
+import { BookingModule } from './booking/booking.module';
+import { CircuitModule } from './circuit/circuit.module';
+import { NotificationModule } from './notification/notification.module';
+import { TripPlanModule } from './trip-plan/trip-plan.module';
+import { FavoriteModule } from './favorite/favorite.module';
+import { ReviewModule } from './review/review.module';
+import { TravelCartModule } from './travel-cart/travel-cart.module';
+import { PhotoModule } from './photo/photo.module';
 
 @Module({
   imports: [
@@ -50,6 +58,14 @@ import { PlaceContributionModule } from './place-contribution/place-contribution
     ReportsModule,
     InteractionsModule,
     PlaceContributionModule,
+    BookingModule,
+    CircuitModule,
+    NotificationModule,
+    TripPlanModule,
+    FavoriteModule,
+    ReviewModule,
+    TravelCartModule,
+    PhotoModule,
   ],
   providers: [GoogleStrategy, {
     provide: APP_GUARD,
